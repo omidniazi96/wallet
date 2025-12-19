@@ -1,24 +1,27 @@
 package ir.omid.wallet.service;
 
-import ir.omid.wallet.dto.events.UserCreatedEvent;
 import ir.omid.wallet.dto.UserPatchDTO;
-import ir.omid.wallet.dto.events.UserProfileUpdatedEvent;
 import ir.omid.wallet.dto.UserQueryDTO;
+import ir.omid.wallet.dto.events.UserCreatedEvent;
+import ir.omid.wallet.dto.events.UserProfileUpdatedEvent;
 import ir.omid.wallet.entity.User;
 import ir.omid.wallet.exception.UserNotFoundException;
 import ir.omid.wallet.repo.UserRepository;
 import org.springframework.stereotype.Service;
 
+import java.time.Instant;
 import java.util.Optional;
 
 @Service
 public class UserService {
     private final UserRepository userRepository;
     private final EventPublisher eventPublisher;
+    private final TokenRevokeService tokenRevokeService;
 
-    public UserService(UserRepository userRepository, EventPublisher eventPublisher) {
+    public UserService(UserRepository userRepository, EventPublisher eventPublisher, TokenRevokeService tokenRevokeService) {
         this.userRepository = userRepository;
         this.eventPublisher = eventPublisher;
+        this.tokenRevokeService = tokenRevokeService;
     }
 
     public UserQueryDTO getOrCreate(String keycloakId) {
@@ -41,5 +44,9 @@ public class UserService {
         User saved = userRepository.save(user);
         eventPublisher.publish(new UserProfileUpdatedEvent(user, saved));
         return UserMapper.toQueryDTO(saved);
+    }
+
+    public void logout(String jti, Instant expiresAt) {
+        tokenRevokeService.revoke(jti, expiresAt);
     }
 }

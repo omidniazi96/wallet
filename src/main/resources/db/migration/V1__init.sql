@@ -9,7 +9,7 @@ create table idempotency_key
     idempotency_key  varchar(255) not null,
     primary key (idempotency_key)
 );
-create table tranasaction_top_up
+create table transaction_top_up
 (
     amount           numeric(38, 2),
     id               bigint       not null,
@@ -18,7 +18,7 @@ create table tranasaction_top_up
     transaction_code uuid,
     primary key (id)
 );
-create table tranasaction_transfer
+create table transaction_transfer
 (
     amount           numeric(38, 2),
     from_wallet      bigint       not null,
@@ -54,11 +54,12 @@ create table wallet_ledger
     wallet_id        bigint         not null,
     primary key (id)
 );
-alter table if exists tranasaction_top_up add constraint FKoe774ak15tjvjfs211u539l2d foreign key (wallet) references wallet;
-alter table if exists tranasaction_transfer add constraint FKpbd32t8emmha1hxowhwd8ws95 foreign key (from_wallet) references wallet;
-alter table if exists tranasaction_transfer add constraint FKqwqilf34ys5uln6vs3ygywf3h foreign key (to_wallet) references wallet;
+alter table if exists transaction_top_up add constraint FKfddvr6cpt2dutwvdh9pi4hm7x foreign key (wallet) references wallet;
+alter table if exists transaction_transfer add constraint FKc3kr0gg9ij4xa8an9dd1l9jc7 foreign key (from_wallet) references wallet;
+alter table if exists transaction_transfer add constraint FKfc0qyf8kqpoo9u0nxjg2lci8v foreign key (to_wallet) references wallet;
 alter table if exists wallet add constraint FKci3xwvetp9vwq6f4ycr4n3umb foreign key (owner_id) references users;
 alter table if exists wallet_ledger add constraint FK6ao2mofk947uhiavftv0fr8dh foreign key (wallet_id) references wallet;
+
 create index ix_topup_wallet on transaction_top_up (wallet);
 create index ix_transfer_from on transaction_transfer (from_wallet);
 create index ix_transfer_to on transaction_transfer (to_wallet);

@@ -1,10 +1,9 @@
 package ir.omid.wallet.service;
 
+import ir.omid.wallet.dto.TopUpRequestDTO;
 import ir.omid.wallet.dto.TransactionResponseDTO;
-import ir.omid.wallet.entity.LedgerDirection;
-import ir.omid.wallet.entity.Wallet;
-import ir.omid.wallet.entity.WalletLedger;
-import ir.omid.wallet.entity.WalletTopUp;
+import ir.omid.wallet.entity.*;
+import ir.omid.wallet.exception.WalletNotFoundException;
 import ir.omid.wallet.repo.WalletLedgerRepository;
 import ir.omid.wallet.repo.WalletRepository;
 import ir.omid.wallet.repo.WalletTopUpRepository;
@@ -13,6 +12,7 @@ import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.util.Optional;
 
 @Service
 public class TopUpUseCase {
@@ -24,6 +24,12 @@ public class TopUpUseCase {
         this.walletLedgerRepository = walletLedgerRepository;
         this.walletTopUpRepository = walletTopUpRepository;
         this.walletRepository = walletRepository;
+    }
+
+    @Transactional
+    public TransactionResponseDTO topUp(TopUpRequestDTO requestDTO, User owner) {
+        Wallet wallet = Optional.ofNullable(owner.getWallet()).orElseThrow(() -> new WalletNotFoundException(owner.getKeycloakId()));
+        return topUp(wallet, requestDTO.amount());
     }
 
     @Transactional(propagation = Propagation.MANDATORY)

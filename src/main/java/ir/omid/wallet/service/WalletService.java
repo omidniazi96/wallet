@@ -20,13 +20,13 @@ public class WalletService {
     }
 
     @Transactional
-    public WalletQueryDTO createWallet(WalletCreateDTO walletCreateDTO, User owner) {
+    public WalletQueryDTO createWallet(WalletCreateDTO walletCreateDTO, User owner, String idempotencyKey) {
         if (owner.getWallet() != null) {
             throw new WalletDuplicationException(owner.getKeycloakId());
         }
         Wallet wallet = WalletMapper.fromCreationRequest(walletCreateDTO);
         wallet.setOwner(owner);
-        topUpUseCase.topUp(wallet, walletCreateDTO.initialAmount());
+        topUpUseCase.topUp(wallet, walletCreateDTO.initialAmount(), idempotencyKey);
         return WalletMapper.toQueryDTO(wallet);
     }
 }

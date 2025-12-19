@@ -4,6 +4,7 @@ import ir.omid.wallet.dto.TopUpRequestDTO;
 import ir.omid.wallet.dto.TransactionResponseDTO;
 import ir.omid.wallet.entity.*;
 import ir.omid.wallet.exception.WalletNotFoundException;
+import ir.omid.wallet.repo.IdempotencyKeyRepository;
 import ir.omid.wallet.repo.WalletLedgerRepository;
 import ir.omid.wallet.repo.WalletRepository;
 import ir.omid.wallet.repo.WalletTopUpRepository;
@@ -19,27 +20,34 @@ public class TopUpUseCase {
     private final WalletLedgerRepository walletLedgerRepository;
     private final WalletTopUpRepository walletTopUpRepository;
     private final WalletRepository walletRepository;
+    private final IdempotencyKeyRepository idempotencyKeyRepository;
 
-    public TopUpUseCase(WalletLedgerRepository walletLedgerRepository, WalletTopUpRepository walletTopUpRepository, WalletRepository walletRepository) {
+    public TopUpUseCase(WalletLedgerRepository walletLedgerRepository, WalletTopUpRepository walletTopUpRepository, WalletRepository walletRepository, IdempotencyKeyRepository idempotencyKeyRepository) {
         this.walletLedgerRepository = walletLedgerRepository;
         this.walletTopUpRepository = walletTopUpRepository;
         this.walletRepository = walletRepository;
+        this.idempotencyKeyRepository = idempotencyKeyRepository;
     }
 
     @Transactional
-    public TransactionResponseDTO topUp(TopUpRequestDTO requestDTO, User owner) {
+    public TransactionResponseDTO topUp(TopUpRequestDTO requestDTO, User owner, String idempotencyKey) {
         Wallet wallet = Optional.ofNullable(owner.getWallet()).orElseThrow(() -> new WalletNotFoundException(owner.getKeycloakId()));
-        return topUp(wallet, requestDTO.amount());
+        return topUp(wallet, requestDTO.amount(), idempotencyKey);
     }
 
     @Transactional(propagation = Propagation.MANDATORY)
-    public TransactionResponseDTO topUp(Wallet wallet, BigDecimal amount) {
+    public TransactionResponseDTO topUp(Wallet wallet, BigDecimal amount, String idempotencyKey) {
+        Optional<IdempotencyKey> duplicate = idempotencyKeyRepository.findById(idempotencyKey);
+        if (duplicate.isPresent()) {
+            return new TransactionResponseDTO(duplicate.get().getTransactionCode());
+        }
         WalletLedger walletLedger = new WalletLedger(wallet, wallet.getBalance().add(amount), LedgerDirection.CREDIT);
         WalletTopUp walletTopUp = new WalletTopUp(wallet, amount);
         wallet.setBalance(wallet.getBalance().add(amount));
         walletLedgerRepository.save(walletLedger);
         walletTopUpRepository.save(walletTopUp);
         walletRepository.save(wallet);
+        idempotencyKeyRepository.save(new IdempotencyKey(idempotencyKey, walletTopUp.getTransactionCode()));
         return new TransactionResponseDTO(walletTopUp.getTransactionCode());
     }
 

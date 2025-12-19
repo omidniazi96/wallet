@@ -1,4 +1,4 @@
-package ir.omid.wallet.common.util;
+package ir.omid.wallet.util;
 
 import org.springframework.test.web.servlet.request.RequestPostProcessor;
 

@@ -11,10 +11,12 @@ import ir.omid.wallet.service.WalletService;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
 import org.springframework.http.ResponseEntity;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/wallet")
+@Validated
 public class WalletController {
     private final WalletService walletService;
     private final TransferUseCase transferUseCase;

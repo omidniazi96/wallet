@@ -7,11 +7,11 @@ import org.assertj.core.api.Assertions;
 import org.hamcrest.Matchers;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 
-import static ir.omid.wallet.common.util.AuthUtil.auth;
-import static org.hamcrest.Matchers.*;
+import static ir.omid.wallet.util.AuthUtil.auth;
+import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.is;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -113,4 +113,5 @@ class UserControllerIntegrationTest extends AbstractIntegrationTest {
         mockMvc.perform(post("/wallet/transfer").with(auth(kc, "jti")))
                 .andExpect(status().isUnauthorized());
     }
+
 }

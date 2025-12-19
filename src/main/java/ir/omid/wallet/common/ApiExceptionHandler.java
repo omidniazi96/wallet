@@ -9,6 +9,7 @@ import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.http.*;
 import org.springframework.orm.ObjectOptimisticLockingFailureException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.MissingRequestHeaderException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.context.request.WebRequest;
@@ -31,6 +32,15 @@ public class ApiExceptionHandler {
         pd.setDetail(ex.getMessage());
         pd.setProperty("code", ex.getClass().getSimpleName());
         return ResponseEntity.status(ex.getHttpStatusCode()).body(pd);
+    }
+
+    @ExceptionHandler(MissingRequestHeaderException.class)
+    public ResponseEntity<ProblemDetail> handleMissingHeader(MissingRequestHeaderException ex, HttpServletRequest req) {
+        LOGGER.warn("missing required header {} {} {}", ex.getHeaderName(), req.getMethod(), req.getRequestURI());
+        ProblemDetail pd = ProblemDetail.forStatus(HttpStatus.CONFLICT);
+        pd.setTitle("Missing Header");
+        pd.setDetail("header %s is required".formatted(ex.getHeaderName()));
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(pd);
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)

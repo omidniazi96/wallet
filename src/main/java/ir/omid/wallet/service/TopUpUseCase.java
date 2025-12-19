@@ -44,9 +44,9 @@ public class TopUpUseCase {
         WalletLedger walletLedger = new WalletLedger(wallet, wallet.getBalance().add(amount), LedgerDirection.CREDIT);
         WalletTopUp walletTopUp = new WalletTopUp(wallet, amount);
         wallet.setBalance(wallet.getBalance().add(amount));
+        walletRepository.save(wallet);
         walletLedgerRepository.save(walletLedger);
         walletTopUpRepository.save(walletTopUp);
-        walletRepository.save(wallet);
         idempotencyKeyRepository.save(new IdempotencyKey(wallet.getPublicId().toString().concat(idempotencyKey), walletTopUp.getTransactionCode()));
         return new TransactionResponseDTO(walletTopUp.getTransactionCode());
     }

@@ -21,7 +21,8 @@ public class Wallet {
     @Column(name = "BALANCE", nullable = false)
     private BigDecimal balance;
 
-    @OneToOne(mappedBy = "wallet")
+    @OneToOne
+    @JoinColumn(name = "OWNER_ID")
     private User owner;
 
     @Version
@@ -44,7 +45,7 @@ public class Wallet {
     }
 
     public BigDecimal getBalance() {
-        return balance;
+        return balance == null ? new BigDecimal(0) : balance;
     }
 
     public void setBalance(BigDecimal balance) {
@@ -57,5 +58,6 @@ public class Wallet {
 
     public void setOwner(User owner) {
         this.owner = owner;
+        owner.setWallet(this);
     }
 }

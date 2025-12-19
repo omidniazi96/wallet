@@ -1,0 +1,38 @@
+package ir.omid.wallet.service;
+
+import ir.omid.wallet.entity.LedgerDirection;
+import ir.omid.wallet.entity.Wallet;
+import ir.omid.wallet.entity.WalletLedger;
+import ir.omid.wallet.entity.WalletTopUp;
+import ir.omid.wallet.repo.WalletLedgerRepository;
+import ir.omid.wallet.repo.WalletRepository;
+import ir.omid.wallet.repo.WalletTopUpRepository;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.math.BigDecimal;
+
+@Service
+public class TopUpUseCase {
+    private final WalletLedgerRepository walletLedgerRepository;
+    private final WalletTopUpRepository walletTopUpRepository;
+    private final WalletRepository walletRepository;
+
+    public TopUpUseCase(WalletLedgerRepository walletLedgerRepository, WalletTopUpRepository walletTopUpRepository, WalletRepository walletRepository) {
+        this.walletLedgerRepository = walletLedgerRepository;
+        this.walletTopUpRepository = walletTopUpRepository;
+        this.walletRepository = walletRepository;
+    }
+
+    @Transactional(propagation = Propagation.MANDATORY)
+    public Wallet topUp(Wallet wallet, BigDecimal amount) {
+        WalletLedger walletLedger = new WalletLedger(wallet, wallet.getBalance().add(amount), LedgerDirection.CREDIT);
+        WalletTopUp walletTopUp = new WalletTopUp(wallet, amount);
+        wallet.setBalance(wallet.getBalance().add(amount));
+        walletLedgerRepository.save(walletLedger);
+        walletTopUpRepository.save(walletTopUp);
+        return walletRepository.save(wallet);
+    }
+
+}

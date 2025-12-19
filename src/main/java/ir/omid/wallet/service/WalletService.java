@@ -5,20 +5,18 @@ import ir.omid.wallet.dto.WalletQueryDTO;
 import ir.omid.wallet.entity.User;
 import ir.omid.wallet.entity.Wallet;
 import ir.omid.wallet.exception.WalletDuplicationException;
-import ir.omid.wallet.repo.WalletRepository;
 import ir.omid.wallet.service.mapper.WalletMapper;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class WalletService {
-
-    private final WalletRepository walletRepository;
     private final UserService userService;
+    private final TopUpUseCase topUpUseCase;
 
-    public WalletService(WalletRepository walletRepository, UserService userService) {
-        this.walletRepository = walletRepository;
+    public WalletService(UserService userService, TopUpUseCase topUpUseCase) {
         this.userService = userService;
+        this.topUpUseCase = topUpUseCase;
     }
 
     @Transactional
@@ -27,9 +25,8 @@ public class WalletService {
             throw new WalletDuplicationException(owner.getKeycloakId());
         }
         Wallet wallet = WalletMapper.fromCreationRequest(walletCreateDTO);
-        owner.setWallet(wallet);
-        Wallet saved = walletRepository.save(wallet);
-        userService.save(owner);
-        return WalletMapper.toQueryDTO(saved);
+        wallet.setOwner(owner);
+        Wallet savedWallet = topUpUseCase.topUp(wallet, walletCreateDTO.initialAmount());
+        return WalletMapper.toQueryDTO(savedWallet);
     }
 }

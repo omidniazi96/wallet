@@ -10,7 +10,6 @@ public class WalletMapper {
     public static Wallet fromCreationRequest(WalletCreateDTO walletCreateDTO) {
         Wallet wallet = new Wallet();
         wallet.setName(walletCreateDTO.name());
-        wallet.setBalance(walletCreateDTO.initialAmount());
         wallet.setPublicId(UUID.randomUUID());
         return wallet;
     }

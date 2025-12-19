@@ -15,8 +15,7 @@ public class User {
     @Column(name = "NAME", length = 255)
     private String name;
 
-    @OneToOne(orphanRemoval = true)
-    @JoinColumn(name = "WALLET_ID", unique = true)
+    @OneToOne(orphanRemoval = true, mappedBy = "owner")
     private Wallet wallet;
 
     public Long getId() {
@@ -45,7 +44,6 @@ public class User {
 
     public void setWallet(Wallet wallet) {
         this.wallet = wallet;
-        wallet.setOwner(this);
     }
 
     @Override

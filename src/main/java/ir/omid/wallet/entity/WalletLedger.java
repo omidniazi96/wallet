@@ -1,6 +1,7 @@
 package ir.omid.wallet.entity;
 
 import jakarta.persistence.*;
+import org.springframework.data.annotation.CreatedDate;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
@@ -18,22 +19,48 @@ public class WalletLedger {
     private BigDecimal balanceAfter;
     @Convert(converter = LedgerDirectionConverter.class)
     private LedgerDirection ledgerDirection;
+    @CreatedDate
     @Column(name = "CREATED_AT", nullable = false, updatable = false)
     private LocalDateTime createdAt;
 
+    public WalletLedger() {
+    }
+
+    public WalletLedger(Wallet wallet, BigDecimal balanceAfter, LedgerDirection ledgerDirection) {
+        this.wallet = wallet;
+        this.balanceAfter = balanceAfter;
+        this.ledgerDirection = ledgerDirection;
+    }
+
     public Wallet getWallet() {
         return wallet;
+    }
+
+    public void setWallet(Wallet wallet) {
+        this.wallet = wallet;
     }
 
     public BigDecimal getBalanceAfter() {
         return balanceAfter;
     }
 
+    public void setBalanceAfter(BigDecimal balanceAfter) {
+        this.balanceAfter = balanceAfter;
+    }
+
     public LedgerDirection getLedgerDirection() {
         return ledgerDirection;
     }
 
+    public void setLedgerDirection(LedgerDirection ledgerDirection) {
+        this.ledgerDirection = ledgerDirection;
+    }
+
     public LocalDateTime getCreatedAt() {
         return createdAt;
+    }
+
+    public void setCreatedAt(LocalDateTime createdAt) {
+        this.createdAt = createdAt;
     }
 }

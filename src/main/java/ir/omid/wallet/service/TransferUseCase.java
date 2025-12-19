@@ -5,10 +5,12 @@ import ir.omid.wallet.dto.TransactionResponseDTO;
 import ir.omid.wallet.dto.TransferRequestDTO;
 import ir.omid.wallet.dto.events.SuccessTransferEvent;
 import ir.omid.wallet.entity.*;
+import ir.omid.wallet.exception.SameWalletTransferException;
 import ir.omid.wallet.exception.WalletNotFoundException;
 import ir.omid.wallet.repo.WalletLedgerRepository;
 import ir.omid.wallet.repo.WalletRepository;
 import ir.omid.wallet.repo.WalletTransferRepository;
+import org.mockito.internal.matchers.Same;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
@@ -30,9 +32,13 @@ public class TransferUseCase {
         this.eventPublisher = eventPublisher;
     }
 
-    @Transactional(propagation = Propagation.MANDATORY)
+    @Transactional
     public TransactionResponseDTO transfer(TransferRequestDTO requestDTO, User owner) {
         UUID fromWalletId = owner.getWallet().getPublicId();
+
+        if (fromWalletId.equals(requestDTO.toWalletId())) {
+            throw new SameWalletTransferException();
+        }
         Wallet fromWallet = walletRepository.getByPublicId(fromWalletId).orElseThrow(() -> new WalletNotFoundException(fromWalletId));
         Wallet toWallet = walletRepository.getByPublicId(requestDTO.toWalletId()).orElseThrow(() -> new WalletNotFoundException(requestDTO.toWalletId()));
         WalletLedger debitLedger = new WalletLedger(fromWallet, fromWallet.getBalance().subtract(requestDTO.amount()), LedgerDirection.DEBIT);

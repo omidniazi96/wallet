@@ -1,3 +1,5 @@
 package ir.omid.wallet.dto;
 
-public record UserQueryDTO(String name) {}
+import java.util.UUID;
+
+public record UserQueryDTO(String name, UUID walletId) {}

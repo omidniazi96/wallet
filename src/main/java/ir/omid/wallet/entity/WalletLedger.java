@@ -2,12 +2,14 @@ package ir.omid.wallet.entity;
 
 import jakarta.persistence.*;
 import org.springframework.data.annotation.CreatedDate;
+import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "WALLET_LEDGER")
+@EntityListeners(AuditingEntityListener.class)
 public class WalletLedger {
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "WALLET_LEDGER_SEQ")

@@ -5,7 +5,7 @@ import jakarta.persistence.*;
 import java.math.BigDecimal;
 
 @Entity
-@Table(name = "TRANSFER")
+@Table(name = "TRNASACTION_TRANSFER")
 public class WalletTransfer extends Transaction {
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "TRANSFER_SEQ")

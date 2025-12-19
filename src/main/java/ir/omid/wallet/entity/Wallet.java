@@ -57,7 +57,7 @@ public class Wallet {
     }
 
     public void credit(BigDecimal balance) {
-        this.balance = this.balance.subtract(balance);
+        this.balance = this.balance.add(balance);
     }
     public User getOwner() {
         return owner;

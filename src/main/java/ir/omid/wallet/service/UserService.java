@@ -1,6 +1,8 @@
 package ir.omid.wallet.service;
 
+import ir.omid.wallet.dto.events.UserCreatedEvent;
 import ir.omid.wallet.dto.UserPatchDTO;
+import ir.omid.wallet.dto.events.UserProfileUpdatedEvent;
 import ir.omid.wallet.dto.UserQueryDTO;
 import ir.omid.wallet.entity.User;
 import ir.omid.wallet.exception.UserNotFoundException;
@@ -12,9 +14,11 @@ import java.util.Optional;
 @Service
 public class UserService {
     private final UserRepository userRepository;
+    private final EventPublisher eventPublisher;
 
-    public UserService(UserRepository userRepository) {
+    public UserService(UserRepository userRepository, EventPublisher eventPublisher) {
         this.userRepository = userRepository;
+        this.eventPublisher = eventPublisher;
     }
 
     public UserQueryDTO getOrCreate(String keycloakId) {
@@ -24,7 +28,9 @@ public class UserService {
         }
         User user = new User();
         user.setKeycloakId(keycloakId);
-        return UserMapper.toQueryDTO(userRepository.save(user));
+        User saved = userRepository.save(user);
+        eventPublisher.publish(new UserCreatedEvent(saved));
+        return UserMapper.toQueryDTO(saved);
     }
 
     public UserQueryDTO update(UserPatchDTO userPatchDTO, String keycloakId) {
@@ -32,7 +38,8 @@ public class UserService {
                 .orElseThrow(() -> new UserNotFoundException(keycloakId));
 
         UserMapper.applyPatch(userPatchDTO, user);
-
-        return UserMapper.toQueryDTO(userRepository.save(user));
+        User saved = userRepository.save(user);
+        eventPublisher.publish(new UserProfileUpdatedEvent(user, saved));
+        return UserMapper.toQueryDTO(saved);
     }
 }

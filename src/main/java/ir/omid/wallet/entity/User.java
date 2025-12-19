@@ -2,6 +2,8 @@ package ir.omid.wallet.entity;
 
 import jakarta.persistence.*;
 
+import java.util.Objects;
+
 @Entity
 @Table(name = "users")
 public class User {
@@ -31,5 +33,18 @@ public class User {
 
     public void setName(String name) {
         this.name = name;
+    }
+
+    @Override
+    public boolean equals(Object object) {
+        if (this == object) return true;
+        if (object == null || getClass() != object.getClass()) return false;
+        User user = (User) object;
+        return Objects.equals(keycloakId, user.keycloakId);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(keycloakId);
     }
 }

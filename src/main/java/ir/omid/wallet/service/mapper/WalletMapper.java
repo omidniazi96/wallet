@@ -15,7 +15,7 @@ public class WalletMapper {
         return wallet;
     }
 
-    public static WalletQueryDTO fromCreationRequest(Wallet wallet) {
+    public static WalletQueryDTO toQueryDTO(Wallet wallet) {
         return new WalletQueryDTO(wallet.getPublicId(), wallet.getName(), wallet.getBalance(), wallet.getOwner().getKeycloakId());
     }
 }

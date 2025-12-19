@@ -22,6 +22,6 @@ public class WalletController {
 
     @PostMapping
     public ResponseEntity<?> createWallet(@RequestBody @Valid WalletCreateDTO walletCreateDTO, @CurrentUser User owner) {
-        walletService.createWallet(walletCreateDTO, owner);
+        return ResponseEntity.ok(walletService.createWallet(walletCreateDTO, owner));
     }
 }

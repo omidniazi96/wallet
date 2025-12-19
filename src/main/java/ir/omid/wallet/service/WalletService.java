@@ -1,6 +1,7 @@
 package ir.omid.wallet.service;
 
 import ir.omid.wallet.dto.WalletCreateDTO;
+import ir.omid.wallet.dto.WalletQueryDTO;
 import ir.omid.wallet.entity.User;
 import ir.omid.wallet.entity.Wallet;
 import ir.omid.wallet.exception.WalletDuplicationException;
@@ -21,13 +22,14 @@ public class WalletService {
     }
 
     @Transactional
-    public void createWallet(WalletCreateDTO walletCreateDTO, User owner) {
+    public WalletQueryDTO createWallet(WalletCreateDTO walletCreateDTO, User owner) {
         if (owner.getWallet() != null) {
             throw new WalletDuplicationException(owner.getKeycloakId());
         }
         Wallet wallet = WalletMapper.fromCreationRequest(walletCreateDTO);
         owner.setWallet(wallet);
-        walletRepository.save(wallet);
+        Wallet saved = walletRepository.save(wallet);
         userService.save(owner);
+        return WalletMapper.toQueryDTO(saved);
     }
 }

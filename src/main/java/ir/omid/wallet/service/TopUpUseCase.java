@@ -37,7 +37,7 @@ public class TopUpUseCase {
 
     @Transactional(propagation = Propagation.MANDATORY)
     public TransactionResponseDTO topUp(Wallet wallet, BigDecimal amount, String idempotencyKey) {
-        Optional<IdempotencyKey> duplicate = idempotencyKeyRepository.findById(idempotencyKey);
+        Optional<IdempotencyKey> duplicate = idempotencyKeyRepository.findById(wallet.getPublicId().toString().concat(idempotencyKey));
         if (duplicate.isPresent()) {
             return new TransactionResponseDTO(duplicate.get().getTransactionCode());
         }
@@ -47,7 +47,7 @@ public class TopUpUseCase {
         walletLedgerRepository.save(walletLedger);
         walletTopUpRepository.save(walletTopUp);
         walletRepository.save(wallet);
-        idempotencyKeyRepository.save(new IdempotencyKey(idempotencyKey, walletTopUp.getTransactionCode()));
+        idempotencyKeyRepository.save(new IdempotencyKey(wallet.getPublicId().toString().concat(idempotencyKey), walletTopUp.getTransactionCode()));
         return new TransactionResponseDTO(walletTopUp.getTransactionCode());
     }
 

@@ -5,18 +5,18 @@ import jakarta.persistence.*;
 import java.math.BigDecimal;
 
 @Entity
-@Table(name = "TRNASACTION_TRANSFER")
+@Table(name = "TRANASACTION_TRANSFER")
 public class WalletTransfer extends Transaction {
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "TRANSFER_SEQ")
     private Long id;
 
     @ManyToOne
-    @JoinColumn(name = "FROM_WALLET")
+    @JoinColumn(name = "FROM_WALLET", nullable = false, updatable = false)
     private Wallet fromWallet;
 
     @ManyToOne
-    @JoinColumn(name = "TO_WALLET")
+    @JoinColumn(name = "TO_WALLET", nullable = false, updatable = false)
     private Wallet toWallet;
 
     public WalletTransfer() {

@@ -5,13 +5,13 @@ import jakarta.persistence.*;
 import java.math.BigDecimal;
 
 @Entity
-@Table(name = "TRNASACTION_TOP_UP")
+@Table(name = "TRANASACTION_TOP_UP")
 public class WalletTopUp extends Transaction {
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "TOP_UP_SEQ")
     private Long id;
     @ManyToOne
-    @JoinColumn(name = "WALLET")
+    @JoinColumn(name = "WALLET", nullable = false, updatable = false)
     private Wallet wallet;
 
     public WalletTopUp() {

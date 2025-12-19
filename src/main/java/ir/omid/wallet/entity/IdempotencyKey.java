@@ -11,7 +11,7 @@ import java.util.UUID;
 @Table(name = "IDEMPOTENCY_KEY")
 public class IdempotencyKey {
     @Id
-    @Column(name = "KEY", nullable = false, updatable = false)
+    @Column(name = "IDEMPOTENCY_KEY", nullable = false, updatable = false)
     private String key;
 
     @Column(name = "TRANSACTION_CODE", updatable = false)

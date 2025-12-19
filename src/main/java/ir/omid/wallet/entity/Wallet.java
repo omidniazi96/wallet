@@ -13,7 +13,7 @@ public class Wallet {
     @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "wallet_seq_gen")
     private Long id;
 
-    @Column(name = "PUBLIC_ID", nullable = false, updatable = false)
+    @Column(name = "PUBLIC_ID", nullable = false, updatable = false, unique = true)
     private UUID publicId;
     @Column(name = "NAME", nullable = false)
     private String name;

@@ -35,7 +35,7 @@ public class TransferUseCase {
 
     @Transactional
     public TransactionResponseDTO transfer(TransferRequestDTO requestDTO, User owner, String idempotencyKey) {
-        Optional<IdempotencyKey> duplicate = idempotencyKeyRepository.findById(idempotencyKey);
+        Optional<IdempotencyKey> duplicate = idempotencyKeyRepository.findById(requestDTO.toWalletId().toString().concat(idempotencyKey));
         if (duplicate.isPresent()) {
             return new TransactionResponseDTO(duplicate.get().getTransactionCode());
         }
@@ -56,7 +56,7 @@ public class TransferUseCase {
         walletLedgerRepository.save(debitLedger);
         walletLedgerRepository.save(creditLedger);
         walletTransferRepository.save(transfer);
-        idempotencyKeyRepository.save(new IdempotencyKey(idempotencyKey, transfer.getTransactionCode()));
+        idempotencyKeyRepository.save(new IdempotencyKey(requestDTO.toWalletId().toString().concat(idempotencyKey), transfer.getTransactionCode()));
         eventPublisher.publish(new SuccessTransferEvent(fromWalletId, requestDTO.toWalletId(), requestDTO.amount()));
         return new TransactionResponseDTO(transfer.getTransactionCode());
     }

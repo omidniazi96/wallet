@@ -15,10 +15,11 @@ public class WalletLedger {
     @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "WALLET_LEDGER_SEQ")
     private Long id;
     @ManyToOne
-    @JoinColumn(name = "WALLET_ID")
+    @JoinColumn(name = "WALLET_ID", nullable = false, updatable = false)
     private Wallet wallet;
-    @Column(name = "BALANCE_AFTER", nullable = false)
+    @Column(name = "BALANCE_AFTER", nullable = false, updatable = false)
     private BigDecimal balanceAfter;
+    @Column(name = "LEDGER_DIRECTION", updatable = false, nullable = false)
     @Convert(converter = LedgerDirectionConverter.class)
     private LedgerDirection ledgerDirection;
     @CreatedDate

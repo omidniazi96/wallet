@@ -5,9 +5,6 @@ import ir.omid.wallet.dto.TransactionResponseDTO;
 import ir.omid.wallet.dto.TransferRequestDTO;
 import ir.omid.wallet.dto.events.SuccessTransferEvent;
 import ir.omid.wallet.entity.*;
-import ir.omid.wallet.exception.InsufficientBalanceException;
-import ir.omid.wallet.exception.SameWalletTransferException;
-import ir.omid.wallet.exception.WalletNotFoundException;
 import ir.omid.wallet.repo.IdempotencyKeyRepository;
 import ir.omid.wallet.repo.WalletLedgerRepository;
 import ir.omid.wallet.repo.WalletRepository;
@@ -25,13 +22,15 @@ public class TransferUseCase {
     private final WalletRepository walletRepository;
     private final EventPublisher eventPublisher;
     private final IdempotencyKeyRepository idempotencyKeyRepository;
+    private final TransferRules transferRules;
 
-    public TransferUseCase(WalletLedgerRepository walletLedgerRepository, WalletTransferRepository walletTransferRepository, WalletRepository walletRepository, EventPublisher eventPublisher, IdempotencyKeyRepository idempotencyKeyRepository) {
+    public TransferUseCase(WalletLedgerRepository walletLedgerRepository, WalletTransferRepository walletTransferRepository, WalletRepository walletRepository, EventPublisher eventPublisher, IdempotencyKeyRepository idempotencyKeyRepository, TransferRules transferRules) {
         this.walletLedgerRepository = walletLedgerRepository;
         this.walletTransferRepository = walletTransferRepository;
         this.walletRepository = walletRepository;
         this.eventPublisher = eventPublisher;
         this.idempotencyKeyRepository = idempotencyKeyRepository;
+        this.transferRules = transferRules;
     }
 
     @Transactional
@@ -42,15 +41,13 @@ public class TransferUseCase {
         }
         UUID fromWalletId = owner.getWallet().getPublicId();
 
-        if (fromWalletId.equals(requestDTO.toWalletId())) {
-            throw new SameWalletTransferException();
-        }
+        Optional<Wallet> optionalFrom = walletRepository.getByPublicId(fromWalletId);
+        Optional<Wallet> optionalTo = walletRepository.getByPublicId(requestDTO.toWalletId());
 
-        Wallet fromWallet = walletRepository.getByPublicId(fromWalletId).orElseThrow(() -> new WalletNotFoundException(fromWalletId));
-        if (fromWallet.getBalance().compareTo(requestDTO.amount()) < 0) {
-            throw new InsufficientBalanceException(fromWalletId);
-        }
-        Wallet toWallet = walletRepository.getByPublicId(requestDTO.toWalletId()).orElseThrow(() -> new WalletNotFoundException(requestDTO.toWalletId()));
+        transferRules.check(optionalFrom, optionalTo, fromWalletId, requestDTO.toWalletId(), requestDTO.amount());
+
+        Wallet fromWallet = optionalFrom.get();
+        Wallet toWallet = optionalTo.get();
         WalletLedger debitLedger = new WalletLedger(fromWallet, fromWallet.getBalance().subtract(requestDTO.amount()), LedgerDirection.DEBIT);
         WalletLedger creditLedger = new WalletLedger(toWallet, toWallet.getBalance().add(requestDTO.amount()), LedgerDirection.CREDIT);
         WalletTransfer transfer = new WalletTransfer(fromWallet, toWallet, requestDTO.amount());

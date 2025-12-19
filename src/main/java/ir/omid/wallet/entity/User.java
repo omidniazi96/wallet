@@ -15,6 +15,10 @@ public class User {
     @Column(name = "NAME", length = 255)
     private String name;
 
+    @OneToOne(orphanRemoval = true)
+    @JoinColumn(name = "WALLET_ID")
+    private Wallet wallet;
+
     public Long getId() {
         return id;
     }
@@ -33,6 +37,14 @@ public class User {
 
     public void setName(String name) {
         this.name = name;
+    }
+
+    public Wallet getWallet() {
+        return wallet;
+    }
+
+    public void setWallet(Wallet wallet) {
+        this.wallet = wallet;
     }
 
     @Override

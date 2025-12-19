@@ -29,7 +29,7 @@ public class UserController {
 
     @PostMapping("/logout")
     public ResponseEntity<Void> logout(JwtAuthenticationToken authentication) {
-        userService.logout(authentication.getName(), authentication.getToken().getExpiresAt());
+        userService.logout(authentication.getToken().getId(), authentication.getToken().getExpiresAt());
         return ResponseEntity.noContent().build();
     }
 }

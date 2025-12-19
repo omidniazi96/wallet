@@ -2,6 +2,8 @@ package ir.omid.wallet.entity;
 
 import jakarta.persistence.*;
 
+import java.math.BigDecimal;
+
 @Entity
 @Table(name = "TRANSFER")
 public class WalletTransfer extends Transaction {
@@ -16,6 +18,15 @@ public class WalletTransfer extends Transaction {
     @ManyToOne
     @JoinColumn(name = "TO_WALLET")
     private Wallet toWallet;
+
+    public WalletTransfer() {
+    }
+
+    public WalletTransfer(Wallet fromWallet, Wallet toWallet, BigDecimal amount) {
+        this.fromWallet = fromWallet;
+        this.toWallet = toWallet;
+        this.setAmount(amount);
+    }
 
     public Wallet getFromWallet() {
         return fromWallet;

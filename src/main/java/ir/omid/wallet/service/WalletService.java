@@ -26,7 +26,7 @@ public class WalletService {
         }
         Wallet wallet = WalletMapper.fromCreationRequest(walletCreateDTO);
         wallet.setOwner(owner);
-        Wallet savedWallet = topUpUseCase.topUp(wallet, walletCreateDTO.initialAmount());
-        return WalletMapper.toQueryDTO(savedWallet);
+        topUpUseCase.topUp(wallet, walletCreateDTO.initialAmount());
+        return WalletMapper.toQueryDTO(wallet);
     }
 }

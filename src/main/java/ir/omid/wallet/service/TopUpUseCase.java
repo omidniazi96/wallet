@@ -1,5 +1,6 @@
 package ir.omid.wallet.service;
 
+import ir.omid.wallet.dto.TransactionResponseDTO;
 import ir.omid.wallet.entity.LedgerDirection;
 import ir.omid.wallet.entity.Wallet;
 import ir.omid.wallet.entity.WalletLedger;
@@ -26,13 +27,14 @@ public class TopUpUseCase {
     }
 
     @Transactional(propagation = Propagation.MANDATORY)
-    public Wallet topUp(Wallet wallet, BigDecimal amount) {
+    public TransactionResponseDTO topUp(Wallet wallet, BigDecimal amount) {
         WalletLedger walletLedger = new WalletLedger(wallet, wallet.getBalance().add(amount), LedgerDirection.CREDIT);
         WalletTopUp walletTopUp = new WalletTopUp(wallet, amount);
         wallet.setBalance(wallet.getBalance().add(amount));
         walletLedgerRepository.save(walletLedger);
         walletTopUpRepository.save(walletTopUp);
-        return walletRepository.save(wallet);
+        walletRepository.save(wallet);
+        return new TransactionResponseDTO(walletTopUp.getTransactionCode());
     }
 
 }

@@ -25,7 +25,6 @@ import java.util.List;
 public class JwtBlackListFilter extends OncePerRequestFilter {
     private final TokenRevokeService tokenRevokeService;
     private final RequestMatcher shouldApply;
-
     private final EventPublisher eventPublisher;
 
     @Value("${security.check.token.revocation.patterns:}")

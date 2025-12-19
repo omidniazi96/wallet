@@ -1,5 +1,6 @@
 package ir.omid.wallet.service;
 
+import ir.omid.wallet.common.EventPublisher;
 import ir.omid.wallet.dto.UserPatchDTO;
 import ir.omid.wallet.dto.UserQueryDTO;
 import ir.omid.wallet.dto.events.UserCreatedEvent;
@@ -7,6 +8,7 @@ import ir.omid.wallet.dto.events.UserProfileUpdatedEvent;
 import ir.omid.wallet.entity.User;
 import ir.omid.wallet.exception.UserNotFoundException;
 import ir.omid.wallet.repo.UserRepository;
+import ir.omid.wallet.service.mapper.UserMapper;
 import org.springframework.stereotype.Service;
 
 import java.time.Instant;
@@ -40,6 +42,9 @@ public class UserService {
         return userRepository.findByKeycloakId(keycloakId).orElse(null);
     }
 
+    public User save(User user) {
+        return userRepository.save(user);
+    }
     public UserQueryDTO update(UserPatchDTO userPatchDTO, String keycloakId) {
         User user = userRepository.findByKeycloakId(keycloakId)
                 .orElseThrow(() -> new UserNotFoundException(keycloakId));

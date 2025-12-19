@@ -1,6 +1,8 @@
 package ir.omid.wallet.controller;
 
-import ir.omid.wallet.dto.CreateWalletDTO;
+import ir.omid.wallet.common.CurrentUser;
+import ir.omid.wallet.dto.WalletCreateDTO;
+import ir.omid.wallet.entity.User;
 import ir.omid.wallet.service.WalletService;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
@@ -19,7 +21,7 @@ public class WalletController {
     }
 
     @PostMapping
-    public ResponseEntity<?> createWallet(@RequestBody @Valid CreateWalletDTO createWalletDTO, ) {
-        walletService.createWallet(createWalletDTO, );
+    public ResponseEntity<?> createWallet(@RequestBody @Valid WalletCreateDTO walletCreateDTO, @CurrentUser User owner) {
+        walletService.createWallet(walletCreateDTO, owner);
     }
 }

@@ -39,6 +39,10 @@ public class Wallet {
         return publicId;
     }
 
+    public void setPublicId(UUID publicId) {
+        this.publicId = publicId;
+    }
+
     public BigDecimal getBalance() {
         return balance;
     }

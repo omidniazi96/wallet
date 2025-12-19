@@ -1,4 +1,4 @@
-package ir.omid.wallet.service;
+package ir.omid.wallet.service.mapper;
 
 import ir.omid.wallet.dto.UserPatchDTO;
 import ir.omid.wallet.dto.UserQueryDTO;

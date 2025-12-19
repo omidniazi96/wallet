@@ -1,7 +1,7 @@
 package ir.omid.wallet.configs;
 
 import ir.omid.wallet.dto.events.RevokedTokenUsedEvent;
-import ir.omid.wallet.service.EventPublisher;
+import ir.omid.wallet.common.EventPublisher;
 import ir.omid.wallet.service.TokenRevokeService;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;

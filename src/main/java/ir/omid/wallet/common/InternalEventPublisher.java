@@ -1,5 +1,6 @@
-package ir.omid.wallet.service;
+package ir.omid.wallet.common;
 
+import ir.omid.wallet.common.EventPublisher;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Component;
 

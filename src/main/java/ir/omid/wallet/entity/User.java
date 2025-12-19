@@ -16,7 +16,7 @@ public class User {
     private String name;
 
     @OneToOne(orphanRemoval = true)
-    @JoinColumn(name = "WALLET_ID")
+    @JoinColumn(name = "WALLET_ID", unique = true)
     private Wallet wallet;
 
     public Long getId() {

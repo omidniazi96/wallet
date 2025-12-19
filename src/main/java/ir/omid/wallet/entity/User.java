@@ -1,4 +1,4 @@
-package ir.omid.wallet.user.entity;
+package ir.omid.wallet.entity;
 
 import jakarta.persistence.*;
 

@@ -1,11 +1,11 @@
-package ir.omid.wallet.user.controller;
+package ir.omid.wallet.controller;
 
-import ir.omid.wallet.user.service.UserService;
+import ir.omid.wallet.dto.UserPatchDTO;
+import ir.omid.wallet.service.UserService;
+import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/user")
@@ -19,5 +19,10 @@ public class UserController {
     @GetMapping("/self")
     public ResponseEntity<?> getMyProfile(Authentication authentication) {
         return ResponseEntity.ok(userService.getOrCreate(authentication.getName()));
+    }
+
+    @PatchMapping
+    public ResponseEntity<?> updateProfile(@RequestBody @Valid UserPatchDTO userPatchDTO, Authentication authentication) {
+        return ResponseEntity.ok(userService.update(userPatchDTO, authentication.getName()));
     }
 }

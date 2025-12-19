@@ -1,4 +1,4 @@
 package ir.omid.wallet.dto.events;
 
-public class RevokedTokenUsedEvent {
+public record RevokedTokenUsedEvent(String tokenId) {
 }

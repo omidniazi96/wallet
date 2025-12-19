@@ -1,6 +1,8 @@
 package ir.omid.wallet.configs;
 
-import ir.omid.wallet.service.TokenBlackListService;
+import ir.omid.wallet.dto.events.RevokedTokenUsedEvent;
+import ir.omid.wallet.service.EventPublisher;
+import ir.omid.wallet.service.TokenRevokeService;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -21,14 +23,17 @@ import java.util.List;
 
 @Component
 public class JwtBlackListFilter extends OncePerRequestFilter {
-    private final TokenBlackListService tokenBlackListService;
+    private final TokenRevokeService tokenRevokeService;
     private final RequestMatcher shouldApply;
+
+    private final EventPublisher eventPublisher;
 
     @Value("${security.check.token.revocation.patterns:}")
     private List<String> supportedPatterns;
 
-    public JwtBlackListFilter(TokenBlackListService tokenBlackListService) {
-        this.tokenBlackListService = tokenBlackListService;
+    public JwtBlackListFilter(TokenRevokeService tokenRevokeService, EventPublisher eventPublisher) {
+        this.tokenRevokeService = tokenRevokeService;
+        this.eventPublisher = eventPublisher;
         shouldApply = CollectionUtils.isEmpty(supportedPatterns) ? (request) -> false : new OrRequestMatcher(supportedPatterns.stream().map(p -> (RequestMatcher) PathPatternRequestMatcher.pathPattern(p)).toList());
     }
 
@@ -37,7 +42,8 @@ public class JwtBlackListFilter extends OncePerRequestFilter {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
         if (auth instanceof JwtAuthenticationToken jwtAuth) {
             String jti = jwtAuth.getToken().getId();
-            if (jti != null && tokenBlackListService.isBlackListed(jti)) {
+            if (jti != null && tokenRevokeService.isRevoked(jti)) {
+                eventPublisher.publish(new RevokedTokenUsedEvent(jti));
                 response.sendError(HttpServletResponse.SC_UNAUTHORIZED, "Token revoked");
                 return;
             }

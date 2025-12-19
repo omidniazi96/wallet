@@ -36,6 +36,10 @@ public class UserService {
         return UserMapper.toQueryDTO(saved);
     }
 
+    public User findByKeycloakId(String keycloakId) {
+        return userRepository.findByKeycloakId(keycloakId).orElse(null);
+    }
+
     public UserQueryDTO update(UserPatchDTO userPatchDTO, String keycloakId) {
         User user = userRepository.findByKeycloakId(keycloakId)
                 .orElseThrow(() -> new UserNotFoundException(keycloakId));

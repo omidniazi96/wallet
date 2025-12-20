@@ -6,14 +6,15 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.slf4j.MDC;
 import org.springframework.dao.OptimisticLockingFailureException;
-import org.springframework.http.*;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ProblemDetail;
+import org.springframework.http.ResponseEntity;
 import org.springframework.orm.ObjectOptimisticLockingFailureException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.MissingRequestHeaderException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
-import org.springframework.web.context.request.WebRequest;
-import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
+import org.springframework.web.method.annotation.HandlerMethodValidationException;
 
 import java.util.List;
 import java.util.Map;
@@ -54,6 +55,27 @@ public class ApiExceptionHandler {
                 .map(fe -> Map.of("field", fe.getField(), "rejectedValue", String.valueOf(fe.getRejectedValue()), "message", fe.getDefaultMessage())).toList();
         pd.setProperty("errors", fieldErrors);
         return ResponseEntity.status(400).body(pd);
+    }
+    @ExceptionHandler(HandlerMethodValidationException.class)
+    public ResponseEntity<ProblemDetail> handleHandlerMethodValidation(HandlerMethodValidationException ex, HttpServletRequest req) {
+        LOGGER.warn("Validation error {} {}: {}", req.getMethod(), req.getRequestURI(), ex.getMessage());
+
+        ProblemDetail pd = ProblemDetail.forStatus(HttpStatus.BAD_REQUEST);
+        pd.setTitle("Validation failed");
+        pd.setDetail("Request validation failed.");
+        pd.setProperty("code", "VALIDATION_ERROR");
+        pd.setProperty("requestId", MDC.get("requestId"));
+
+        List<Map<String, String>> errors = ex.getParameterValidationResults().stream()
+                .flatMap(pvr -> pvr.getResolvableErrors().stream()
+                        .map(err -> Map.of(
+                                "parameter", pvr.getMethodParameter().getParameterName() != null ? pvr.getMethodParameter().getParameterName() : "ag".concat(String.valueOf(pvr.getMethodParameter().getParameterIndex())),
+                                "message", String.valueOf(err.getDefaultMessage())
+                        )))
+                .toList();
+
+        pd.setProperty("errors", errors);
+        return ResponseEntity.badRequest().body(pd);
     }
 
     @ExceptionHandler({ObjectOptimisticLockingFailureException.class, OptimisticLockingFailureException.class})

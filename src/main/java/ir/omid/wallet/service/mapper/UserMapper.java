@@ -6,7 +6,7 @@ import ir.omid.wallet.entity.User;
 
 public class UserMapper {
     public static UserQueryDTO toQueryDTO(User user) {
-        return new UserQueryDTO(user.getName(), user.getWallet() == null ? null : user.getWallet().getPublicId());
+        return new UserQueryDTO(user.getName(), user.getKeycloakId(), user.getWallet() == null ? null : user.getWallet().getPublicId());
     }
 
     public static void applyPatch(UserPatchDTO patchDTO, User user) {

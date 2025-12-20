@@ -34,12 +34,12 @@ public class WalletController {
     }
 
     @PostMapping("/transfer")
-    public ResponseEntity<?> transfer(@Valid @NotNull(message = "idempotency.header.is.required") @RequestHeader("Idempotency-Key") String idempotencyKey, @RequestBody @Valid TransferRequestDTO transferRequestDTO, @CurrentUser User owner) {
+    public ResponseEntity<?> transfer(@Valid @NotNull(message = "{idempotency.header.is.required}") @RequestHeader("Idempotency-Key") String idempotencyKey, @RequestBody @Valid TransferRequestDTO transferRequestDTO, @CurrentUser User owner) {
         return ResponseEntity.ok(transferUseCase.transfer(transferRequestDTO, owner, idempotencyKey));
     }
 
     @PostMapping("/top-up")
-    public ResponseEntity<?> topUp(@Valid @NotNull(message = "idempotency.header.is.required") @RequestHeader("Idempotency-Key") String idempotencyKey, @RequestBody @Valid TopUpRequestDTO transferRequestDTO, @CurrentUser User owner) {
+    public ResponseEntity<?> topUp(@Valid @NotNull(message = "{idempotency.header.is.required}") @RequestHeader("Idempotency-Key") String idempotencyKey, @RequestBody @Valid TopUpRequestDTO transferRequestDTO, @CurrentUser User owner) {
         return ResponseEntity.ok(topUpUseCase.topUp(transferRequestDTO, owner, idempotencyKey));
     }
 }

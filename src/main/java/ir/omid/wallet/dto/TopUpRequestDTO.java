@@ -6,4 +6,4 @@ import jakarta.validation.constraints.Positive;
 
 import java.math.BigDecimal;
 import java.util.UUID;
-public record TopUpRequestDTO(@Positive(message = "{transfer.amount.most.be.positive}") BigDecimal amount) {}
+public record TopUpRequestDTO(@Positive(message = "{transfer.amount.must.be.positive}") @NotNull(message = "transfer.amount.must.be.not.null") BigDecimal amount) {}

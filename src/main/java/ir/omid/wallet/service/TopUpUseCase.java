@@ -1,7 +1,9 @@
 package ir.omid.wallet.service;
 
+import ir.omid.wallet.common.EventPublisher;
 import ir.omid.wallet.dto.TopUpRequestDTO;
 import ir.omid.wallet.dto.TransactionResponseDTO;
+import ir.omid.wallet.dto.events.SuccessTopUpEvent;
 import ir.omid.wallet.entity.*;
 import ir.omid.wallet.exception.WalletNotFoundException;
 import ir.omid.wallet.repo.IdempotencyKeyRepository;
@@ -22,11 +24,14 @@ public class TopUpUseCase {
     private final WalletRepository walletRepository;
     private final IdempotencyKeyRepository idempotencyKeyRepository;
 
-    public TopUpUseCase(WalletLedgerRepository walletLedgerRepository, WalletTopUpRepository walletTopUpRepository, WalletRepository walletRepository, IdempotencyKeyRepository idempotencyKeyRepository) {
+    private final EventPublisher eventPublisher;
+
+    public TopUpUseCase(WalletLedgerRepository walletLedgerRepository, WalletTopUpRepository walletTopUpRepository, WalletRepository walletRepository, IdempotencyKeyRepository idempotencyKeyRepository, EventPublisher eventPublisher) {
         this.walletLedgerRepository = walletLedgerRepository;
         this.walletTopUpRepository = walletTopUpRepository;
         this.walletRepository = walletRepository;
         this.idempotencyKeyRepository = idempotencyKeyRepository;
+        this.eventPublisher = eventPublisher;
     }
 
     @Transactional
@@ -48,6 +53,7 @@ public class TopUpUseCase {
         walletLedgerRepository.save(walletLedger);
         walletTopUpRepository.save(walletTopUp);
         idempotencyKeyRepository.save(new IdempotencyKey(wallet.getPublicId().toString().concat(idempotencyKey), walletTopUp.getTransactionCode()));
+        eventPublisher.publish(new SuccessTopUpEvent(wallet.getPublicId(), amount));
         return new TransactionResponseDTO(walletTopUp.getTransactionCode());
     }
 

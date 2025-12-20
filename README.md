@@ -34,7 +34,7 @@ What it does
 
 ## Run the project
 
-### Option 1: Docker Compose (recommended)
+### Docker Compose (recommended)
 
 Requirements: Docker + Docker Compose
 

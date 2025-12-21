@@ -26,7 +26,7 @@ class UserControllerIntegrationTest extends AbstractIntegrationTest {
         String kc = "kc-user-1";
         mockMvc.perform(get("/user/self").with(auth(kc)))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.name", Matchers.nullValue()))
+                .andExpect(jsonPath("$.name").doesNotExist())
                 .andExpect(jsonPath("$.walletId").doesNotExist());
         Assertions.assertThat(userRepository.findByKeycloakId(kc)).isPresent();
     }
